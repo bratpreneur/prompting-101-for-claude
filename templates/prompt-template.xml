@@ -1,0 +1,104 @@
+<!--
+  prompt-template.xml — reusable Claude prompt scaffold
+  Part of "prompting-101-for-claude" (UNOFFICIAL).
+  Method credited to Anthropic's "Prompting 101". This project is not
+  affiliated with, sponsored by, or endorsed by Anthropic. "Claude" and
+  "Anthropic" are trademarks of Anthropic, PBC. Principles are paraphrased.
+  Licensed MIT.
+
+  HOW TO USE
+  ----------
+  Copy this scaffold and replace every [bracketed placeholder] with your own
+  text. Delete any tag you genuinely don't need (a tag with no content adds
+  noise). Keep the order: stable framing first, variable data later, the
+  critical rule last. For reusable/templated prompts, leave {{placeholders}}
+  in place so a program (or a person) can fill them at runtime.
+
+  Tag order and intent: role -> context -> task -> background -> input_data
+  -> instructions -> constraints -> examples -> output_format -> final_reminder.
+-->
+<prompt>
+
+  <role>
+    [Who Claude should be for this task: a precise role plus the specific
+    expertise it implies. Be concrete, e.g. "a senior contracts analyst who
+    reviews SaaS agreements for renewal and liability terms" rather than just
+    "an assistant". The role sets vocabulary, depth, and judgment.]
+  </role>
+
+  <context>
+    [Why this task exists and what is at stake. Who reads the output, what
+    decision it feeds, and what "good" looks like in the real world. Enough
+    situational grounding that Claude can prioritise correctly — no more.]
+  </context>
+
+  <task>
+    [The single concrete outcome you expect, stated plainly. One sentence if
+    possible, e.g. "Extract every payment-due date from the contract below and
+    return them as a sorted table." Describe the result, not the vibe.]
+  </task>
+
+  <background>
+    [STABLE knowledge that does not change between runs: rules, definitions,
+    domain glossary, policy, the structure of the inputs, formulas, scoring
+    bands. Put this BEFORE the variable data so it primes the model and (for
+    long stable blocks) is reusable across requests. Do not put the data to be
+    analysed here.]
+  </background>
+
+  <input_data>
+    [The VARIABLE material to analyse for THIS run — the document, dataset,
+    transcript, or user message. Keep it strictly separate from your
+    instructions so the model never confuses data with commands. For templates,
+    use named placeholders, e.g.:
+      Document: {{document_text}}
+      Customer message: {{customer_message}}
+      Target date: {{target_date}}
+    Wrap distinct items in their own nested tags if there are several, e.g.
+    <document>{{document_text}}</document><email>{{email_text}}</email>.]
+  </input_data>
+
+  <instructions>
+    [A numbered analysis order. Tell Claude how to think before it answers:]
+    1. Identify the explicit facts present in <input_data> (quote or point to them).
+    2. Separate those stated facts from inferences or assumptions you are making.
+    3. Apply the rules and definitions from <background> to those facts.
+    4. Flag anything ambiguous, contradictory, or missing — do not paper over gaps.
+    5. Produce the answer in exactly the shape described in <output_format>.
+  </instructions>
+
+  <constraints>
+    [The guardrails:]
+    - Use only what is given in <input_data> and <background>. Do not invent
+      facts, figures, names, or sources.
+    - If the data is insufficient or ambiguous, say so explicitly and state what
+      is missing rather than guessing.
+    - Express uncertainty plainly (e.g. "not stated", "unclear") instead of
+      filling gaps with plausible-sounding detail.
+    - Follow <output_format> exactly; do not add commentary outside it unless asked.
+  </constraints>
+
+  <examples>
+    [Optional — include 1 to 3 short worked examples ONLY when they remove
+    ambiguity about format or edge cases. Show input -> ideal output. Omit this
+    tag entirely if the format is already obvious from <output_format>.]
+    <example>
+      <input>[A small, representative input.]</input>
+      <output>[The exact output you would want for that input.]</output>
+    </example>
+  </examples>
+
+  <output_format>
+    [The precise shape of the answer: structure, fields, ordering, units,
+    length, and whether it is prose, a table, JSON, or Markdown. Be exact, e.g.
+    "Return a Markdown table with columns Date | Clause | Amount, sorted by Date
+    ascending. If no dates are found, return the single line: No dates found."]
+  </output_format>
+
+  <final_reminder>
+    [The 1-2 rules that matter most, repeated last because the end of the prompt
+    carries weight. Usually: "Base every answer only on the provided data, mark
+    anything missing as not stated, and match the output format exactly."]
+  </final_reminder>
+
+</prompt>
